@@ -1,0 +1,72 @@
+Load packages
+```{r, warning = FALSE, message = FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,   # hide warnings
+  message = FALSE,   # hide messages 
+  error = FALSE      # hide errors
+)
+#list of packages 
+packages <- c("tidyverse", "rstatix", "psych", "ggrepel", "ggExtra")
+
+#load each package
+for (pkg in packages) {
+  library(pkg, character.only = TRUE, quietly=TRUE)
+}
+```
+
+Load datasets 
+``` {r datasets}
+setwd('/Users/ailani/Projects/iconic-network-analysis/data/')
+
+AOA <- read_csv('kuperman_2012_AOA.csv')
+lanc <- read_csv('Lancaster_sensorimotor_norms_for_39707_words.csv')
+emot <- read_csv('warriner_2013_affective_norms.csv')
+icon <- read_csv("winter_2024_iconicity_ratings_cleaned.csv")
+freq <- read_csv("brysbaert_2012_SUBTLEX_POS.csv")
+conc <- read_csv("brysbaert_2014_concreteness.csv")
+ser <- read_csv("juhasz_yap_2013_SER.csv")
+```
+
+Select relevant columns from each dataset
+```{r}
+AOA <- AOA %>% select(Word, Rating.Mean) %>% 
+  rename(AOA = Rating.Mean)
+
+lanc <- lanc %>% select(Word, Auditory.mean:Torso.mean) %>% 
+  mutate(Word = tolower(Word)) %>%
+  rename_with(~ str_remove(.x, "\\.mean"), Auditory.mean:Torso.mean)
+
+emot <- emot %>% select(Word, A.Mean.Sum, V.Mean.Sum) %>% 
+  mutate(Valence_Extremity = abs(V.Mean.Sum - 5)) %>% # Get the valence extremity value
+  mutate(Valence = V.Mean.Sum) %>%  # Including normal valence scores as well
+  rename(Arousal = A.Mean.Sum) %>% 
+  select(Word, Arousal, Valence, Valence_Extremity)
+
+icon <- icon %>% select(word, rating, rating_sd)  %>% #make sure if rating is right column 
+  rename(Word = word, Iconicity = rating, Iconicity_SD = rating_sd) 
+
+ser <- ser %>% select(Word, SER)
+
+conc <- conc %>% select(Word, Conc.M)
+
+freq <- freq %>% 
+    rename(logFreq = Lg10WF,
+            POS = Dom_PoS_SUBTLEX) %>% 
+    select(Word, logFreq, POS)
+```
+
+I included both Valence and Valence Extremeity. 
+
+
+Join each dimension ratings to full dataset 
+```{r}
+df <- reduce(list(AOA, lanc, emot, icon, conc, freq), inner_join, by = "Word")
+```
+
+See how many words overlapped
+```{r}
+nrow(df)
+```
+
+There are `r nrow(df)` overlapping words across all the data sets representing the properties of interest.  

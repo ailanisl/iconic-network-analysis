@@ -460,6 +460,12 @@ centrality_table_z %>%
   arrange(desc(value))
 ```
 
+Further Network metrics to use: 
+- Within-network differences in node strengths
+- Statistically significant differences in edge weights (directional and magnitude strength). 
+
+
+
 Bootstrap Stability
 ```{r bootstrap stability, include = FALSE}
 #| echo = FALSE
