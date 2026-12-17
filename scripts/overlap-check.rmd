@@ -15,6 +15,8 @@ for (pkg in packages) {
 }
 ```
 
+
+
 Load datasets 
 ``` {r datasets}
 setwd('/Users/ailani/Projects/iconic-network-analysis/data/')
@@ -44,7 +46,9 @@ emot <- emot %>% select(Word, A.Mean.Sum, V.Mean.Sum) %>%
   select(Word, Arousal, Valence, Valence_Extremity)
 
 icon <- icon %>% select(word, rating, rating_sd)  %>% #make sure if rating is right column 
-  rename(Word = word, Iconicity = rating, Iconicity_SD = rating_sd) 
+  rename(Word = word, Iconicity = rating, Iconicity_SD = rating_sd) %>%
+  filter(Iconicity_SD <= 1.734825)
+
 
 ser <- ser %>% select(Word, SER)
 
@@ -56,12 +60,25 @@ freq <- freq %>%
     select(Word, logFreq, POS)
 ```
 
+
+
+```{r}
+hist(icon$rating_sd)
+mean(icon$rating_sd)
+
+#icon <- icon %>% 
+#  filter(Iconicity >= 5.5 | Iconicity <= 3.5) 
+
+#mean(icon$Iconicity_SD)
+
+```
+
 I included both Valence and Valence Extremeity. 
 
 
 Join each dimension ratings to full dataset 
 ```{r}
-df <- reduce(list(AOA, lanc, emot, icon, conc, freq), inner_join, by = "Word")
+df <- reduce(list(AOA, lanc, icon, emot, conc, freq), inner_join, by = "Word")
 ```
 
 See how many words overlapped
@@ -70,3 +87,9 @@ nrow(df)
 ```
 
 There are `r nrow(df)` overlapping words across all the data sets representing the properties of interest.  
+
+Including SER words:
+```{r}
+df <- reduce(list(AOA, lanc, emot, icon, ser, conc, freq), inner_join, by = "Word")
+nrow(df)
+```

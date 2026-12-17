@@ -120,6 +120,10 @@ mean(low_iconic$Iconicity);  range(low_iconic$Iconicity);
 sd(low_iconic$Iconicity)
 ```
 
+```{r}
+overlap_df <- reduce(list(AOA, lanc, icon, emot, conc, freq), inner_join, by = "Word")
+```
+
 Also get the mean of the SDs (inter-rater variability) for each group
 ``` {r}
 high_iconic %>% summarise(mean_sd = mean(Iconicity_SD, na.rm=TRUE))
